@@ -33,7 +33,8 @@ begin
  select coalesce(nullif(raw_user_meta_data->>'full_name',''),nullif(raw_user_meta_data->>'name',''),email,'Utilisateur') into v_actor from auth.users where id=auth.uid();
  if p_amount is null or p_amount<0 then raise exception 'Le fond de caisse doit être positif ou nul.'; end if;
  insert into public.gurisha_cash_float_settings(shop_id,amount,updated_by)
- values(p_shop_id,30000,auth.uid()) on conflict(shop_id) do nothing;
+ values(p_shop_id,coalesce((select closing_float from public.gurisha_cash_controls where shop_id=p_shop_id and status='closed' order by closed_at desc limit 1),30000),auth.uid())
+ on conflict(shop_id) do nothing;
  select amount into v_old from public.gurisha_cash_float_settings where shop_id=p_shop_id for update;
  if v_old is distinct from p_amount then
    insert into public.gurisha_cash_float_history(shop_id,old_amount,new_amount,changed_by,changed_by_name)
@@ -56,7 +57,8 @@ declare
 begin
  v_role:=public.gurisha_require_shop_role(p_shop_id,array['owner','manager','gestionnaire','cashier','caissier']);
  insert into public.gurisha_cash_float_settings(shop_id,amount,updated_by)
- values(p_shop_id,30000,auth.uid()) on conflict(shop_id) do nothing;
+ values(p_shop_id,coalesce((select closing_float from public.gurisha_cash_controls where shop_id=p_shop_id and status='closed' order by closed_at desc limit 1),30000),auth.uid())
+ on conflict(shop_id) do nothing;
  select amount into v_opening_float from public.gurisha_cash_float_settings where shop_id=p_shop_id;
  select created_at into v_shop_created from public.shops where id=p_shop_id;
  select * into v_open from public.gurisha_cash_controls where shop_id=p_shop_id and status='open' order by opened_at desc limit 1;
@@ -103,7 +105,8 @@ begin
  select * into v_existing from public.gurisha_cash_controls where shop_id=p_shop_id and status='open' limit 1;
  if v_existing.id is not null then raise exception 'Un contrôle de caisse est déjà ouvert.'; end if;
  insert into public.gurisha_cash_float_settings(shop_id,amount,updated_by)
- values(p_shop_id,30000,auth.uid()) on conflict(shop_id) do nothing;
+ values(p_shop_id,coalesce((select closing_float from public.gurisha_cash_controls where shop_id=p_shop_id and status='closed' order by closed_at desc limit 1),30000),auth.uid())
+ on conflict(shop_id) do nothing;
  select amount into v_opening_float from public.gurisha_cash_float_settings where shop_id=p_shop_id;
  select created_at into v_shop_created from public.shops where id=p_shop_id;
  select * into v_last from public.gurisha_cash_controls where shop_id=p_shop_id and status='closed' order by closed_at desc limit 1;
