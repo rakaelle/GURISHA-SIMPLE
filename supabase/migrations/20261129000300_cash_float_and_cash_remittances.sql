@@ -148,8 +148,8 @@ begin
    insert into public.gurisha_cash_float_history(shop_id,old_amount,new_amount,changed_by,changed_by_name)
    values(p_shop_id,v_control.opening_float,p_closing_float,auth.uid(),coalesce(v_actor,'Utilisateur'));
  elsif p_closing_float is distinct from v_control.opening_float then
-   insert into public.gurisha_cash_float_history(shop_id,old_amount,new_amount,changed_by)
-   values(p_shop_id,v_control.opening_float,p_closing_float,auth.uid());
+   insert into public.gurisha_cash_float_history(shop_id,old_amount,new_amount,changed_by,changed_by_name)
+   values(p_shop_id,v_control.opening_float,p_closing_float,auth.uid(),coalesce(v_actor,'Utilisateur'));
  end if;
 
  if p_cash_collected>0 then
