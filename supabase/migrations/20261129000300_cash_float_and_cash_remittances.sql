@@ -19,22 +19,25 @@ revoke all on public.gurisha_cash_float_settings, public.gurisha_cash_float_hist
 
 alter table public.gurisha_finance_transactions
   add column if not exists cash_control_id uuid;
+alter table public.gurisha_cash_float_history
+  add column if not exists changed_by_name text;
 create unique index if not exists gurisha_finance_cash_control_unique
   on public.gurisha_finance_transactions(cash_control_id)
   where cash_control_id is not null;
 
 create or replace function public.gurisha_set_cash_float(p_shop_id uuid,p_amount numeric)
 returns jsonb language plpgsql security definer set search_path=public,pg_temp as $$
-declare v_role text; v_old numeric(14,2);
+declare v_role text; v_old numeric(14,2); v_actor text;
 begin
  v_role:=public.gurisha_require_shop_role(p_shop_id,array['owner','manager','gestionnaire']);
+ select coalesce(nullif(raw_user_meta_data->>'full_name',''),nullif(raw_user_meta_data->>'name',''),email,'Utilisateur') into v_actor from auth.users where id=auth.uid();
  if p_amount is null or p_amount<0 then raise exception 'Le fond de caisse doit être positif ou nul.'; end if;
  insert into public.gurisha_cash_float_settings(shop_id,amount,updated_by)
  values(p_shop_id,30000,auth.uid()) on conflict(shop_id) do nothing;
  select amount into v_old from public.gurisha_cash_float_settings where shop_id=p_shop_id for update;
  if v_old is distinct from p_amount then
-   insert into public.gurisha_cash_float_history(shop_id,old_amount,new_amount,changed_by)
-   values(p_shop_id,v_old,p_amount,auth.uid());
+   insert into public.gurisha_cash_float_history(shop_id,old_amount,new_amount,changed_by,changed_by_name)
+   values(p_shop_id,v_old,p_amount,auth.uid(),coalesce(v_actor,'Utilisateur'));
    update public.gurisha_cash_float_settings set amount=p_amount,updated_at=now(),updated_by=auth.uid()
    where shop_id=p_shop_id;
    update public.gurisha_cash_controls set opening_float=p_amount
@@ -74,7 +77,7 @@ begin
    ) order by h.closed_at desc),'[]'::jsonb) into v_history
    from (select * from public.gurisha_cash_controls where shop_id=p_shop_id and status='closed' order by closed_at desc limit 20) h;
    select coalesce(jsonb_agg(jsonb_build_object(
-     'old_amount',old_amount,'new_amount',new_amount,'changed_at',changed_at,'changed_by',changed_by
+     'old_amount',old_amount,'new_amount',new_amount,'changed_at',changed_at,'changed_by',changed_by,'changed_by_name',changed_by_name
    ) order by changed_at desc),'[]'::jsonb) into v_float_history
    from (select * from public.gurisha_cash_float_history where shop_id=p_shop_id order by changed_at desc limit 20) fh;
  end if;
@@ -114,11 +117,12 @@ create or replace function public.gurisha_close_cash_control(
  p_shop_id uuid,p_cash_collected numeric,p_closing_float numeric
 ) returns jsonb language plpgsql security definer set search_path=public,pg_temp as $$
 declare
- v_role text; v_payload jsonb; v_control public.gurisha_cash_controls%rowtype;
+ v_role text; v_actor text; v_payload jsonb; v_control public.gurisha_cash_controls%rowtype;
  v_closed_at timestamptz; v_sales numeric(14,2); v_count integer;
  v_expected numeric(14,2); v_discrepancy numeric(14,2); v_old_float numeric(14,2);
 begin
  v_role:=public.gurisha_require_shop_role(p_shop_id,array['owner','manager','gestionnaire']);
+ select coalesce(nullif(raw_user_meta_data->>'full_name',''),nullif(raw_user_meta_data->>'name',''),email,'Utilisateur') into v_actor from auth.users where id=auth.uid();
  if p_cash_collected is null or p_cash_collected<0 or p_closing_float is null or p_closing_float<0 then
   raise exception 'Les montants saisis doivent être positifs ou nuls.';
  end if;
@@ -141,8 +145,8 @@ begin
  on conflict(shop_id) do update set amount=excluded.amount,updated_at=now(),updated_by=auth.uid()
  returning amount into v_old_float;
  if v_old_float is distinct from v_control.opening_float and v_old_float is distinct from p_closing_float then
-   insert into public.gurisha_cash_float_history(shop_id,old_amount,new_amount,changed_by)
-   values(p_shop_id,v_control.opening_float,p_closing_float,auth.uid());
+   insert into public.gurisha_cash_float_history(shop_id,old_amount,new_amount,changed_by,changed_by_name)
+   values(p_shop_id,v_control.opening_float,p_closing_float,auth.uid(),coalesce(v_actor,'Utilisateur'));
  elsif p_closing_float is distinct from v_control.opening_float then
    insert into public.gurisha_cash_float_history(shop_id,old_amount,new_amount,changed_by)
    values(p_shop_id,v_control.opening_float,p_closing_float,auth.uid());
