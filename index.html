@@ -715,8 +715,8 @@ async function loadCashControl(){
   const fh=document.createElement("div");fh.className="group";fh.style.padding="14px";
   const fht=document.createElement("h3");fht.textContent="Historique des modifications du fond";fh.appendChild(fht);
   const fw=document.createElement("div");fw.className="tablewrap";const ft=document.createElement("table");ft.style.minWidth="520px";
-  ft.innerHTML="<thead><tr><th>Date</th><th>Ancien montant</th><th>Nouveau montant</th></tr></thead>";
-  const fb=document.createElement("tbody");d.float_history.forEach(x=>{const tr=document.createElement("tr");[cashDate(x.changed_at),money(x.old_amount),money(x.new_amount)].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.appendChild(td);});fb.appendChild(tr);});ft.appendChild(fb);fw.appendChild(ft);fh.appendChild(fw);root.appendChild(fh);
+  ft.innerHTML="<thead><tr><th>Date</th><th>Modifié par</th><th>Ancien montant</th><th>Nouveau montant</th></tr></thead>";
+  const fb=document.createElement("tbody");d.float_history.forEach(x=>{const tr=document.createElement("tr");[cashDate(x.changed_at),x.changed_by_name||"Utilisateur",money(x.old_amount),money(x.new_amount)].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.appendChild(td);});fb.appendChild(tr);});ft.appendChild(fb);fw.appendChild(ft);fh.appendChild(fw);root.appendChild(fh);
  }
  if(!d.open){
   const note=document.createElement("p");note.className="hint";note.textContent="Aucun contrôle n’est ouvert. Les ventes déjà enregistrées depuis le dernier contrôle seront incluses.";root.appendChild(note);
