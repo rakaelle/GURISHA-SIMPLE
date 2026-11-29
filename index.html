@@ -104,7 +104,7 @@ footer{text-align:center;padding:18px;color:#7a887f;font-size:12px}
 </div>
 <div class="space-switcher" style="display:flex;justify-content:flex-end;margin:0 0 10px"><button type="button" class="light" onclick="location.href='fast-food.html'" style="border:1px solid #cfe2d6;border-radius:12px;padding:11px 16px;font-weight:800;color:#245b3b;background:#e8f5ed">🍔 ESPACE FAST-FOOD</button></div>
 <div class="toolbar" aria-label="Navigation principale">
-<button class="light" type="button" id="shopSettingsButton" onclick="location.href='modules.html'">PARAMÈTRES</button><button class="light" type="button" id="stockMainButton" onclick="switchStock()">STOCK</button><button class="green" type="button" id="posMainButton" onclick="switchCaisse()">CAISSE</button><button class="light" type="button" id="constructionMaterialsButton" onclick="location.href='construction-materials.html'">MATÉRIAUX & LIVRAISONS</button><button class="light" id="salesTabButton" onclick="showHistoryTab('sales')">VENTES</button><button class="light" id="purchasesTabButton" onclick="showHistoryTab('purchases')">ACHATS</button><button class="light" id="cashControlTabButton" onclick="showCashControl()" style="display:none">CONTRÔLE CAISSE</button><button class="light" id="expensesTabButton" onclick="showExpenses()">DÉPENSES</button><button class="green" id="addProductButton" onclick="openProduct()">+ Ajouter un article</button>
+<button class="light" type="button" id="shopSettingsButton" onclick="location.href='modules.html'">PARAMÈTRES</button><button class="light" type="button" id="stockMainButton" onclick="switchStock()">STOCK</button><button class="green" type="button" id="posMainButton" onclick="switchCaisse()">CAISSE</button><button class="light" type="button" id="constructionMaterialsButton" onclick="location.href='construction-materials.html'">MATÉRIAUX & LIVRAISONS</button><button class="light" id="salesTabButton" onclick="showHistoryTab('sales')">VENTES</button><button class="light" id="purchasesTabButton" onclick="showHistoryTab('purchases')">ACHATS</button><button class="light" id="cashControlTabButton" onclick="showCashControl()" style="display:none">CONTRÔLE CAISSE</button><button class="light" id="expensesTabButton" onclick="showExpenses()">FINANCES</button><button class="green" id="addProductButton" onclick="openProduct()">+ Ajouter un article</button>
 <button class="light" id="addCategoryButton" onclick="openCategory()">+ Ajouter une catégorie</button>
 <button class="light" id="exportButton" onclick="exportCSV()">Exporter CSV</button>
 </div>
@@ -112,7 +112,7 @@ footer{text-align:center;padding:18px;color:#7a887f;font-size:12px}
 <section id="caissePanel"><div class="caisse-fastfood-action"><button type="button" id="fastFoodCaisseButton" onclick="location.href='fast-food.html'">🍔 OUVRIR L’ESPACE FAST-FOOD</button></div><div class="pos-layout"><div class="pos-products"><div class="pos-section-title"><div><h2>Articles disponibles</h2><p>Faites défiler les articles avec les flèches.</p></div></div><button type="button" class="green" id="quickRestockButton" onclick="openQuickRestock()" style="width:100%;min-height:44px;margin:0 0 12px;border-radius:11px">＋ RÉAPPROVISIONNER UN ARTICLE</button><div id="posProducts"></div></div><div class="pos-cart"><h2>Panier</h2><div id="posCart">Aucun article ajouté.</div><div class="pos-total-line"><span>Total à payer</span><strong id="posTotal">0 FBu</strong></div><div class="field"><label for="cashReceived">Montant reçu en espèces (FBu)</label><input id="cashReceived" type="number" min="0" inputmode="numeric" placeholder="Saisir le montant reçu" oninput="calculateChange()"></div><div class="cash-shortcuts"><span>Billets rapides — appuyez pour ajouter</span><div class="cash-buttons"><button type="button" onclick="addCash(500)">500</button><button type="button" onclick="addCash(1000)">1 000</button><button type="button" onclick="addCash(2000)">2 000</button><button type="button" onclick="addCash(5000)">5 000</button><button type="button" onclick="addCash(10000)">10 000</button><button type="button" onclick="setExactCash()">Monnaie exacte</button><button type="button" class="cash-clear" onclick="clearCash()">Effacer</button></div></div><div class="pos-change" id="posChange">Monnaie à rendre : 0 FBu</div><button class="green pos-checkout" id="checkoutButton" onclick="checkoutSale()">VALIDER LA VENTE</button><div id="posSuccess"></div><button class="light" id="historyButton" onclick="toggleSalesHistory()">Historique des ventes</button></div></div><button class="gray" onclick="switchStock()">Retour au stock</button></section><section id="historyPanel" style="display:none"><div id="salesHistory" class="group" style="display:none;padding:14px"></div><div id="purchasesHistory" class="group" style="display:none;padding:14px"></div><button class="gray" onclick="switchStock()">Retour au stock</button></section><section id="cashControlPanel" style="display:none"><div id="cashControlContent" class="group" style="padding:14px"></div><button class="gray" onclick="switchStock()">Retour au stock</button></section>
 <section id="expensesPanel" style="display:none">
  <div class="group" style="padding:14px">
-  <h2 style="color:var(--gd)">Suivi des fonds</h2>
+  <h2 style="color:var(--gd)">Finances</h2>
   <div class="cards">
    <div class="card"><small>Total des entrées</small><strong id="fundsIncomeTotal">0 FBu</strong></div>
    <div class="card"><small>Total des sorties</small><strong id="fundsExpenseTotal">0 FBu</strong></div>
@@ -703,6 +703,21 @@ async function loadCashControl(){
  const period=document.createElement("p");period.className="hint";period.textContent="Ventes comptabilisées depuis le dernier contrôle validé : "+cashDate(d.period_start);root.appendChild(period);
  const stats=document.createElement("div");stats.className="cards";
  [["Fond de caisse initial",money(d.opening_float)],["Ventes enregistrées",money(d.sales_total)],["Nombre de ventes",String(d.sales_count||0)]].forEach(x=>{const c=document.createElement("div");c.className="card";const small=document.createElement("small");small.textContent=x[0];const strong=document.createElement("strong");strong.textContent=x[1];c.append(small,strong);stats.appendChild(c);});root.appendChild(stats);
+ const floatBox=document.createElement("div");floatBox.className="group";floatBox.style.padding="14px";
+ const floatTitle=document.createElement("h3");floatTitle.textContent="Fond de caisse permanent";floatBox.appendChild(floatTitle);
+ const floatInfo=document.createElement("p");floatInfo.className="hint";floatInfo.textContent="Ce montant reste dans la caisse. Il est conservé d’un contrôle à l’autre et n’est pas enregistré comme une dépense.";floatBox.appendChild(floatInfo);
+ const floatFields=document.createElement("div");floatFields.className="two";
+ const floatField=document.createElement("div");floatField.className="field";floatField.innerHTML='<label for="cashFloatAmount">Montant permanent (FBu)</label><input id="cashFloatAmount" type="number" min="0" step="1" inputmode="numeric" value="'+Number(d.opening_float||0)+'">';
+ floatFields.appendChild(floatField);floatBox.appendChild(floatFields);
+ const floatSave=document.createElement("button");floatSave.className="green";floatSave.type="button";floatSave.textContent="Mettre à jour le fond de caisse";floatSave.addEventListener("click",saveCashFloat);floatBox.appendChild(floatSave);
+ root.appendChild(floatBox);
+ if(Array.isArray(d.float_history)&&d.float_history.length){
+  const fh=document.createElement("div");fh.className="group";fh.style.padding="14px";
+  const fht=document.createElement("h3");fht.textContent="Historique des modifications du fond";fh.appendChild(fht);
+  const fw=document.createElement("div");fw.className="tablewrap";const ft=document.createElement("table");ft.style.minWidth="520px";
+  ft.innerHTML="<thead><tr><th>Date</th><th>Ancien montant</th><th>Nouveau montant</th></tr></thead>";
+  const fb=document.createElement("tbody");d.float_history.forEach(x=>{const tr=document.createElement("tr");[cashDate(x.changed_at),money(x.old_amount),money(x.new_amount)].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.appendChild(td);});fb.appendChild(tr);});ft.appendChild(fb);fw.appendChild(ft);fh.appendChild(fw);root.appendChild(fh);
+ }
  if(!d.open){
   const note=document.createElement("p");note.className="hint";note.textContent="Aucun contrôle n’est ouvert. Les ventes déjà enregistrées depuis le dernier contrôle seront incluses.";root.appendChild(note);
   const start=document.createElement("button");start.className="green";start.type="button";start.textContent="Ouvrir le contrôle";start.addEventListener("click",startCashControl);root.appendChild(start);
@@ -749,6 +764,15 @@ document.getElementById("fundIncomeForm").addEventListener("submit",async e=>{e.
 document.getElementById("fundExpenseForm").addEventListener("submit",async e=>{e.preventDefault();const amount=Number(document.getElementById("fundExpenseAmount").value),date=document.getElementById("fundExpenseDate").value,category=document.getElementById("fundExpenseCategory").value,note=document.getElementById("fundExpenseNote").value.trim();if(!Number.isFinite(amount)||amount<=0||!date||!category){alert("Vérifiez le montant, la date et la catégorie.");return;}const r=await window.GURISHA_SUPABASE_CLIENT.rpc("gurisha_add_fund_expense",{p_shop_id:window.GURISHA_SHOP_ID,p_amount:amount,p_date:date,p_category:category,p_note:note});if(r.error){alert("Dépense non enregistrée : "+r.error.message);return;}e.target.reset();document.getElementById("fundExpenseDate").value=localToday();await loadExpenses();});
 async function addExpenseCategory(){const name=document.getElementById("newExpenseCategory").value.trim();if(!name){alert("Saisissez le nom de la catégorie.");return;}const r=await window.GURISHA_SUPABASE_CLIENT.rpc("gurisha_add_expense_category",{p_shop_id:window.GURISHA_SHOP_ID,p_name:name});if(r.error){alert("Catégorie non ajoutée : "+r.error.message);return;}document.getElementById("newExpenseCategory").value="";await loadExpenses();}
 
+async function saveCashFloat(){
+ const amount=Number(document.getElementById("cashFloatAmount").value);
+ if(!Number.isFinite(amount)||amount<0){alert("Saisissez un montant valide, positif ou nul.");return;}
+ if(!confirm("Mettre à jour le fond de caisse permanent ? Le nouveau montant sera utilisé dans les calculs."))return;
+ const r=await window.GURISHA_SUPABASE_CLIENT.rpc("gurisha_set_cash_float",{p_shop_id:window.GURISHA_SHOP_ID,p_amount:amount});
+ if(r.error){alert("Mise à jour impossible : "+r.error.message);return;}
+ alert("Fond de caisse mis à jour. Les prochains calculs utiliseront "+money(amount)+".");
+ await loadCashControl();
+}
 async function startCashControl(){
  const r=await window.GURISHA_SUPABASE_CLIENT.rpc("gurisha_start_cash_control",{p_shop_id:window.GURISHA_SHOP_ID});
  if(r.error){alert("Impossible d’ouvrir le contrôle : "+r.error.message);return;}
