@@ -37,6 +37,8 @@ begin
    values(p_shop_id,v_old,p_amount,auth.uid());
    update public.gurisha_cash_float_settings set amount=p_amount,updated_at=now(),updated_by=auth.uid()
    where shop_id=p_shop_id;
+   update public.gurisha_cash_controls set opening_float=p_amount
+   where shop_id=p_shop_id and status='open';
  end if;
  return jsonb_build_object('success',true,'old_amount',v_old,'new_amount',p_amount);
 end; $$;
