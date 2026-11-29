@@ -235,6 +235,7 @@ footer{text-align:center;padding:18px;color:#7a887f;font-size:12px}
 <div class="modal" id="lotModal"><div class="panel">
 <h2>Réapprovisionner un article</h2>
 <form id="lotForm">
+<div class="field"><label>Catégorie</label><select id="lotCategorySelect"><option value="Tous">Toutes les catégories</option></select></div>
 <div class="field"><label>Article déjà enregistré</label><select id="lotProductSelect" required></select></div>
 <div class="hint" id="lotInfo"></div>
 <div class="field"><label>Quantité reçue</label><input id="lotQty" type="number" min="1" step="1" required></div>
@@ -570,11 +571,29 @@ function openSale(id){const p=products.find(x=>x.id===id);if(!p)return;saleId=id
 function calcSale(){document.getElementById('saleTotal').value=money(Number(document.getElementById('saleQty').value)*Number(document.getElementById('salePrice').value));}
 document.getElementById('saleQty').addEventListener('input',calcSale);document.getElementById('salePrice').addEventListener('input',calcSale);
 document.getElementById('saleForm').addEventListener('submit',async e=>{e.preventDefault();const p=products.find(x=>x.id===saleId);if(!p)return;const q=Number(document.getElementById('saleQty').value),price=Number(document.getElementById('salePrice').value),submit=document.querySelector('#saleForm button.green');if(!Number.isInteger(q)||q<1||q>stock(p)||!Number.isFinite(price)||price<0){alert('Quantité ou prix invalide. Vérifiez le stock disponible.');return;}submit.disabled=true;submit.textContent='Enregistrement...';const r=await window.GURISHA_SUPABASE_CLIENT.rpc('gurisha_record_manual_sale',{p_product_id:String(p.id),p_quantity:q,p_unit_price:price,p_shop_id:window.GURISHA_SHOP_ID});submit.disabled=false;submit.textContent='Enregistrer la vente';if(r.error){alert('Vente non enregistrée : '+r.error.message);return;}closeModal('saleModal');try{await reloadPosData();}catch(err){alert('Vente enregistrée, mais le stock ne s’est pas actualisé. Rechargez la page.');}if(document.getElementById('cashControlPanel').style.display==='block')loadCashControl();});
-function updateRestockInfo(){const id=document.getElementById('lotProductSelect').value,p=products.find(x=>String(x.id)===String(id));if(!p)return;lotId=p.id;document.getElementById('lotInfo').textContent=p.name+' — Stock initial : '+Number(p.initial||0)+' | Lot A : '+Number(p.lotA||0)+' | Lot B : '+Number(p.lotB||0)+'. Le système choisira automatiquement le lot.';document.getElementById('lotUnitCost').value=Number(p.buyPrice||0);}
-function openLot(id){const select=document.getElementById('lotProductSelect');select.innerHTML=products.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+(p.format?' — '+esc(p.format):'')+'</option>').join('');if(id!==undefined&&id!==null)select.value=String(id);lotId=select.value;document.getElementById('lotQty').value='';updateRestockInfo();openModal('lotModal');}
-function openQuickRestock(){if(!products.length){alert('Ajoute d’abord les articles dans le catalogue.');return;}openLot();}
-document.getElementById('lotProductSelect').addEventListener('change',updateRestockInfo);
-document.getElementById('lotForm').addEventListener('submit',async e=>{e.preventDefault();const p=products.find(x=>String(x.id)===String(document.getElementById('lotProductSelect').value)),q=Number(document.getElementById('lotQty').value),cost=Number(document.getElementById('lotUnitCost').value),submit=document.querySelector('#lotForm button.green');if(!p)return;if(!Number.isInteger(q)||q<1||!Number.isFinite(cost)||cost<0){alert('Vérifiez la quantité et le prix d’achat.');return;}submit.disabled=true;submit.textContent='Enregistrement...';const r=await window.GURISHA_SUPABASE_CLIENT.rpc('gurisha_record_purchase',{p_product_id:String(p.id),p_quantity:q,p_unit_cost:cost,p_shop_id:window.GURISHA_SHOP_ID});submit.disabled=false;submit.textContent='Valider le réapprovisionnement';if(r.error){alert('Réapprovisionnement non enregistré : '+r.error.message);return;}try{await reloadPosData();}catch(err){alert('Réapprovisionnement enregistré. Rechargez la page pour actualiser le stock.');}closeModal('lotModal');});
+function updateRestockProducts(preferredId){
+ const category=document.getElementById("lotCategorySelect").value;
+ const select=document.getElementById("lotProductSelect");
+ const filtered=category==="Tous"?products:products.filter(p=>p.category===category);
+ select.innerHTML=filtered.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+(p.format?' — '+esc(p.format):'')+'</option>').join("");
+ if(preferredId!==undefined&&preferredId!==null&&filtered.some(p=>String(p.id)===String(preferredId)))select.value=String(preferredId);
+ if(!filtered.length){select.innerHTML='<option value="">Aucun article dans cette catégorie</option>';lotId=null;document.getElementById("lotInfo").textContent="Aucun article enregistré dans cette catégorie.";document.getElementById("lotUnitCost").value="";return;}
+ updateRestockInfo();
+}
+function updateRestockInfo(){const id=document.getElementById("lotProductSelect").value,p=products.find(x=>String(x.id)===String(id));if(!p)return;lotId=p.id;document.getElementById("lotInfo").textContent=p.name+" — Stock initial : "+Number(p.initial||0)+" | Lot A : "+Number(p.lotA||0)+" | Lot B : "+Number(p.lotB||0)+". Le système choisira automatiquement le lot.";document.getElementById("lotUnitCost").value=Number(p.buyPrice||0);}
+function openLot(id){
+ const categorySelect=document.getElementById("lotCategorySelect");
+ categorySelect.innerHTML='<option value="Tous">Toutes les catégories</option>'+categories.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join("");
+ const selectedProduct=id!==undefined&&id!==null?products.find(p=>String(p.id)===String(id)):null;
+ categorySelect.value=selectedProduct?selectedProduct.category:"Tous";
+ document.getElementById("lotQty").value="";
+ updateRestockProducts(id);
+ openModal("lotModal");
+}
+function openQuickRestock(){if(!products.length){alert("Ajoute d’abord les articles dans le catalogue.");return;}openLot();}
+document.getElementById("lotCategorySelect").addEventListener("change",()=>updateRestockProducts());
+document.getElementById("lotProductSelect").addEventListener("change",updateRestockInfo);
+document.getElementById('lotForm').addEventListener('submit',async e=>{e.preventDefault();const p=products.find(x=>String(x.id)===String(document.getElementById('lotProductSelect').value)),q=Number(document.getElementById('lotQty').value),cost=Number(document.getElementById('lotUnitCost').value),submit=document.querySelector('#lotForm button.green');if(!p){alert("Sélectionnez un article de cette catégorie.");return;}if(!Number.isInteger(q)||q<1||!Number.isFinite(cost)||cost<0){alert('Vérifiez la quantité et le prix d’achat.');return;}submit.disabled=true;submit.textContent='Enregistrement...';const r=await window.GURISHA_SUPABASE_CLIENT.rpc('gurisha_record_purchase',{p_product_id:String(p.id),p_quantity:q,p_unit_cost:cost,p_shop_id:window.GURISHA_SHOP_ID});submit.disabled=false;submit.textContent='Valider le réapprovisionnement';if(r.error){alert('Réapprovisionnement non enregistré : '+r.error.message);return;}try{await reloadPosData();}catch(err){alert('Réapprovisionnement enregistré. Rechargez la page pour actualiser le stock.');}closeModal('lotModal');});
 function exportCSV(){const data=[['Catégorie','Article','Format','Contenant','Quantité initiale','Lot A','Lot B','Stock total','Quantité vendue','Prix achat unitaire','Prix vente unitaire','Total ventes']];products.forEach(p=>data.push([p.category,p.name,p.format||'',p.container||'',p.initial||0,p.lotA||0,p.lotB||0,stock(p),p.sold||0,p.buyPrice||0,p.sellPrice||0,p.salesTotal||0]));const csv='\uFEFF'+data.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='GURISHA_STOCK.csv';a.click();URL.revokeObjectURL(url);}
 
 function switchCaisse(){document.getElementById("inventory").style.display="none";document.getElementById("historyPanel").style.display="none";document.getElementById("cashControlPanel").style.display="none";document.getElementById("caissePanel").style.display="block";renderCaisse();}
