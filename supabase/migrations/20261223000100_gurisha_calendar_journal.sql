@@ -62,7 +62,7 @@ begin
  v_first:=date_trunc('month',p_month)::date;
  v_last:=(v_first+interval '1 month-1 day')::date;
  with days as (
-  select d::date as day from generate_series(v_first::timestamp,v_last::timestamp,interval '1 day') d
+  select gs.day::date as day from generate_series(v_first::timestamp,v_last::timestamp,interval '1 day') as gs(day)
  ), sums as (
   select d.day,
    coalesce((select sum(t.amount) from public.gurisha_finance_transactions t where t.shop_id=p_shop_id and t.happened_on<d.day and t.kind='income'),0)
