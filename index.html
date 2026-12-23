@@ -72,6 +72,34 @@ footer{text-align:center;padding:18px;color:#7a887f;font-size:12px}
 #posSuccess .sale-cancel:hover{background:#ffefed}
 
 .caisse-fastfood-action{display:flex;justify-content:flex-end;margin:0 0 12px}.caisse-fastfood-action button{width:100%;max-width:360px;min-height:48px;padding:12px 16px;border:1px solid #e4a18d;border-radius:12px;background:#fff0eb;color:#a8432f;font-size:14px;font-weight:800;letter-spacing:.2px;box-shadow:0 3px 10px rgba(160,70,45,.08)}.caisse-fastfood-action button:active{transform:scale(.99);background:#ffe4dc}@media(max-width:600px){.caisse-fastfood-action button{max-width:none}}
+
+/* Calendrier de caisse et journal de la boutique */
+.calendar-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.calendar-month-tools{display:flex;align-items:center;gap:7px}
+.calendar-month-tools input{padding:9px;border:1px solid var(--bd);border-radius:8px;color:var(--gd);font-weight:700}
+.calendar-legend{display:flex;gap:14px;flex-wrap:wrap;margin:8px 0 13px;color:#63766b;font-size:11px}
+.calendar-legend span{display:flex;align-items:center;gap:5px}
+.calendar-dot{width:8px;height:8px;border-radius:50%;display:inline-block}.money-dot{background:#198754}.event-dot{background:#e09a36}.doc-dot{background:#548bc4}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.calendar-weekday{text-align:center;color:#718078;font-size:11px;font-weight:800;padding:7px 0}
+.calendar-day{min-width:0;min-height:90px;text-align:left;padding:8px 6px;border:1px solid var(--bd);border-radius:9px;background:#fff;color:var(--tx);display:flex;flex-direction:column;gap:4px}
+.calendar-day:disabled{background:#f8faf8;border-style:dashed;cursor:default}
+.calendar-day.today{border:2px solid var(--g);background:#f2faf4}
+.calendar-day.selected{background:#e8f5ed;border-color:#198754}
+.calendar-day .day-number{font-size:12px;font-weight:800;color:#285b3c}
+.calendar-day .day-balance{font-size:10px;font-weight:800;color:#126b42;overflow-wrap:anywhere}
+.calendar-day .day-indicators{display:flex;gap:4px;flex-wrap:wrap}
+.calendar-day .day-indicators i{width:7px;height:7px;border-radius:50%}
+.calendar-detail-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.calendar-form{display:none;margin-top:12px;padding:13px;background:#f7fbf8;border:1px solid var(--bd);border-radius:10px}
+.calendar-form.show{display:block}
+.calendar-doc{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px;border-bottom:1px solid #edf1ee}
+.calendar-doc:last-child{border-bottom:0}
+.calendar-doc a{color:#176b40;font-weight:700;text-decoration:none}
+.calendar-doc small{display:block;color:#718078;margin-top:3px}
+.calendar-section-title{font-size:16px;color:var(--gd);margin:18px 0 9px}
+.calendar-form-actions{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:600px){.calendar-grid{gap:3px}.calendar-day{min-height:72px;padding:6px 3px;border-radius:7px}.calendar-day .day-balance{font-size:9px}.calendar-weekday{font-size:9px}.calendar-month-tools{width:100%;justify-content:flex-end}.calendar-month-tools input{flex:1}.calendar-doc{align-items:flex-start;flex-direction:column}}
 </style>
 
 <meta name="theme-color" content="#198754">
@@ -104,7 +132,7 @@ footer{text-align:center;padding:18px;color:#7a887f;font-size:12px}
 </div>
 <div class="space-switcher" style="display:flex;justify-content:flex-end;margin:0 0 10px"><button type="button" class="light" onclick="location.href='fast-food.html'" style="border:1px solid #cfe2d6;border-radius:12px;padding:11px 16px;font-weight:800;color:#245b3b;background:#e8f5ed">🍔 ESPACE FAST-FOOD</button></div>
 <div class="toolbar" aria-label="Navigation principale">
-<button class="light" type="button" id="shopSettingsButton" onclick="location.href='modules.html'">PARAMÈTRES</button><button class="light" type="button" id="stockMainButton" onclick="switchStock()">STOCK</button><button class="green" type="button" id="posMainButton" onclick="switchCaisse()">CAISSE</button><button class="light" type="button" id="constructionMaterialsButton" onclick="location.href='construction-materials.html'">MATÉRIAUX & LIVRAISONS</button><button class="light" id="salesTabButton" onclick="showHistoryTab('sales')">VENTES</button><button class="light" id="purchasesTabButton" onclick="showHistoryTab('purchases')">ACHATS</button><button class="light" id="cashControlTabButton" onclick="showCashControl()" style="display:none">CONTRÔLE CAISSE</button><button class="light" id="expensesTabButton" onclick="showExpenses()">FINANCES</button><button class="green" id="addProductButton" onclick="openProduct()">+ Ajouter un article</button>
+<button class="light" type="button" id="shopSettingsButton" onclick="location.href='modules.html'">PARAMÈTRES</button><button class="light" type="button" id="stockMainButton" onclick="switchStock()">STOCK</button><button class="green" type="button" id="posMainButton" onclick="switchCaisse()">CAISSE</button><button class="light" type="button" id="constructionMaterialsButton" onclick="location.href='construction-materials.html'">MATÉRIAUX & LIVRAISONS</button><button class="light" id="salesTabButton" onclick="showHistoryTab('sales')">VENTES</button><button class="light" id="purchasesTabButton" onclick="showHistoryTab('purchases')">ACHATS</button><button class="light" id="cashControlTabButton" onclick="showCashControl()" style="display:none">CONTRÔLE CAISSE</button><button class="light" id="expensesTabButton" onclick="showExpenses()">FINANCES</button><button class="light" id="calendarTabButton" onclick="showCalendar()" style="display:none">CALENDRIER</button><button class="green" id="addProductButton" onclick="openProduct()">+ Ajouter un article</button>
 <button class="light" id="addCategoryButton" onclick="openCategory()">+ Ajouter une catégorie</button>
 <button class="light" id="exportButton" onclick="exportCSV()">Exporter CSV</button>
 </div>
@@ -158,6 +186,19 @@ footer{text-align:center;padding:18px;color:#7a887f;font-size:12px}
   <button type="button" class="light" onclick="loadExpenses()">Actualiser l’historique</button>
   <div id="fundHistory" style="margin-top:12px">Chargement...</div>
  </div>
+ <button class="gray" onclick="switchStock()">Retour au stock</button>
+
+</section>
+<section id="calendarPanel" style="display:none">
+ <div class="group" style="padding:14px">
+  <div class="calendar-head">
+   <div><h2 style="color:var(--gd);margin:0">Calendrier de la boutique</h2><p class="muted">Soldes quotidiens, événements et archives documentaires.</p></div>
+   <div class="calendar-month-tools"><button type="button" class="light" onclick="changeCalendarMonth(-1)">‹</button><input type="month" id="calendarMonth" aria-label="Choisir un mois"><button type="button" class="light" onclick="changeCalendarMonth(1)">›</button></div>
+  </div>
+  <div class="calendar-legend"><span><i class="calendar-dot money-dot"></i>Opération financière</span><span><i class="calendar-dot event-dot"></i>Événement</span><span><i class="calendar-dot doc-dot"></i>Document/photo</span></div>
+  <div id="calendarGrid" class="calendar-grid">Chargement du calendrier…</div>
+ </div>
+ <div id="calendarDayDetail" class="group" style="display:none;padding:14px"></div>
  <button class="gray" onclick="switchStock()">Retour au stock</button>
 </section><div id="inventory"></div>
 </main>
@@ -833,9 +874,130 @@ async function loadSalesHistory(){
  table.appendChild(body);wrap.appendChild(table);root.appendChild(wrap);
 }
 
+
+/* CALENDRIER — soldes quotidiens, événements et pièces justificatives */
+let calendarSelectedDate=null;
+function calendarDateLabel(value,options){return new Date(value+'T12:00:00').toLocaleDateString('fr-FR',options||{weekday:'long',day:'numeric',month:'long',year:'numeric'});}
+function calendarRolesAllowed(){return ['owner','manager','gestionnaire'].includes(window.GURISHA_ROLE);}
+function hideCalendarOtherPanels(){
+ ['caissePanel','historyPanel','cashControlPanel','expensesPanel','inventory'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display='none';});
+}
+async function showCalendar(){
+ if(!calendarRolesAllowed()){alert('Le calendrier est réservé à l’administrateur et au gestionnaire.');return;}
+ hideCalendarOtherPanels();
+ document.getElementById('calendarPanel').style.display='block';
+ if(!document.getElementById('calendarMonth').value)document.getElementById('calendarMonth').value=localToday().slice(0,7);
+ await loadCalendarMonth();
+}
+function changeCalendarMonth(delta){
+ const input=document.getElementById('calendarMonth');
+ const [y,m]=input.value.split('-').map(Number);
+ const d=new Date(y,m-1+delta,1);
+ input.value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+ loadCalendarMonth();
+}
+async function loadCalendarMonth(){
+ const input=document.getElementById('calendarMonth');if(!input||!input.value)return;
+ const root=document.getElementById('calendarGrid');root.textContent='Chargement…';
+ const r=await window.GURISHA_SUPABASE_CLIENT.rpc('gurisha_calendar_month',{p_shop_id:window.GURISHA_SHOP_ID,p_month:input.value+'-01'});
+ if(r.error){root.textContent='Calendrier indisponible : '+r.error.message;return;}
+ const days=r.data?.days||[];const [year,month]=input.value.split('-').map(Number);
+ const firstOffset=(new Date(year,month-1,1).getDay()+6)%7;
+ const count=new Date(year,month,0).getDate();
+ root.innerHTML='';
+ ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'].forEach(name=>{const h=document.createElement('div');h.className='calendar-weekday';h.textContent=name;root.appendChild(h);});
+ for(let i=0;i<firstOffset;i++){const blank=document.createElement('div');root.appendChild(blank);}
+ const byDate=new Map(days.map(d=>[d.day,d]));
+ for(let n=1;n<=count;n++){
+  const date=input.value+'-'+String(n).padStart(2,'0');const d=byDate.get(date)||{};
+  const b=document.createElement('button');b.type='button';b.className='calendar-day'+(date===localToday()?' today':'')+(date===calendarSelectedDate?' selected':'');
+  const num=document.createElement('span');num.className='day-number';num.textContent=n;b.appendChild(num);
+  const bal=document.createElement('span');bal.className='day-balance';bal.textContent=money(d.closing_balance||0);b.appendChild(bal);
+  const dots=document.createElement('span');dots.className='day-indicators';
+  if(Number(d.income||0)||Number(d.expense||0)){const x=document.createElement('i');x.style.background='#198754';x.title='Opérations financières';dots.appendChild(x);}
+  if(Number(d.event_count||0)){const x=document.createElement('i');x.style.background='#e09a36';x.title=d.event_count+' événement(s)';dots.appendChild(x);}
+  if(Number(d.document_count||0)){const x=document.createElement('i');x.style.background='#548bc4';x.title=d.document_count+' document(s)';dots.appendChild(x);}
+  b.appendChild(dots);b.addEventListener('click',()=>loadCalendarDay(date));root.appendChild(b);
+ }
+}
+async function loadCalendarDay(date){
+ calendarSelectedDate=date;
+ const root=document.getElementById('calendarDayDetail');root.style.display='block';root.textContent='Chargement de la journée…';
+ const r=await window.GURISHA_SUPABASE_CLIENT.rpc('gurisha_calendar_day',{p_shop_id:window.GURISHA_SHOP_ID,p_date:date});
+ if(r.error){root.textContent='Détails indisponibles : '+r.error.message;return;}
+ const d=r.data||{};const transactions=d.transactions||[],events=d.events||[],docs=d.documents||[];
+ let html='<div class="calendar-detail-head"><div><div class="muted">DÉTAIL DE LA JOURNÉE</div><h2 style="color:var(--gd);margin:5px 0">'+esc(calendarDateLabel(date))+'</h2></div><span class="hint">Solde calculé</span></div>';
+ html+='<div class="cards" style="margin-top:12px"><div class="card"><small>Solde précédent</small><strong>'+money(d.previous_balance)+'</strong></div><div class="card"><small>Entrées du jour</small><strong>'+money(d.income)+'</strong></div><div class="card"><small>Dépenses du jour</small><strong>'+money(d.expense)+'</strong></div><div class="card"><small>Solde final</small><strong>'+money(d.closing_balance)+'</strong></div></div>';
+ html+='<p class="hint" style="margin-top:8px">Solde précédent + entrées de la journée − dépenses de la journée = solde final.</p>';
+ html+='<h3 class="calendar-section-title">Opérations financières</h3>';
+ if(!transactions.length)html+='<p class="muted">Aucune entrée ou dépense enregistrée pour cette date.</p>';
+ else{html+='<div class="rows">';transactions.forEach(t=>{html+='<div class="row"><span>'+esc(t.category||'Opération')+(t.description?' · '+esc(t.description):'')+'</span><strong style="color:'+(t.kind==='income'?'#198754':'#b44b43')+'">'+(t.kind==='income'?'+ ':'− ')+money(t.amount)+'</strong></div>';});html+='</div>';}
+ html+='<h3 class="calendar-section-title">Événements déclarés ('+events.length+')</h3>';
+ if(!events.length)html+='<p class="muted">Aucun événement déclaré pour cette journée.</p>';
+ else{html+='<div class="rows">';events.forEach(e=>{html+='<div class="row" style="white-space:normal;align-items:flex-start"><span><b>'+esc(e.title)+'</b><small class="sub">'+esc(e.event_type)+(e.person_name?' · '+esc(e.person_name):'')+(e.created_by_name?' · Déclaré par '+esc(e.created_by_name):'')+'</small><small class="sub">'+esc(e.details)+'</small>'+(e.amount!==null?'<small class="sub">Montant : '+money(e.amount)+'</small>':'')+'</span></div>';});html+='</div>';}
+ html+='<div class="calendar-form-actions" style="margin-top:10px"><button type="button" class="green" onclick="toggleCalendarForm(\'calendarEventForm\')">＋ Ajouter un événement</button></div>';
+ html+='<form id="calendarEventForm" class="calendar-form"><h3 style="margin:0 0 12px;color:var(--gd)">Nouvel événement</h3><div class="field"><label for="calendarEventType">Type d’événement</label><select id="calendarEventType" required onchange="toggleCalendarCustomTitle()"><option value="">Choisir un type</option><option>Écart de déclaration</option><option>Prix particulier</option><option>Article défectueux</option><option>Problème de stock</option><option>Retour ou échange</option><option>Commentaire général</option><option>Autre événement</option></select></div><div class="field" id="calendarCustomTitleWrap" style="display:none"><label for="calendarCustomTitle">Titre de l’événement</label><input id="calendarCustomTitle" maxlength="100" placeholder="Ex. Problème avec un fournisseur"></div><div class="field"><label for="calendarEventDetails">Description / explication</label><textarea id="calendarEventDetails" required maxlength="3000" rows="3" style="width:100%;padding:11px;border:1px solid var(--bd);border-radius:7px"></textarea></div><div class="two"><div class="field"><label for="calendarEventAmount">Montant concerné (facultatif, FBu)</label><input id="calendarEventAmount" type="number" min="0" step="1"></div><div class="field"><label for="calendarEventPerson">Personne concernée (facultatif)</label><input id="calendarEventPerson" maxlength="120"></div></div><div class="buttons"><button type="button" class="gray" onclick="toggleCalendarForm('calendarEventForm')">Annuler</button><button type="submit" class="green">Enregistrer l’événement</button></div></form>';
+ html+='<h3 class="calendar-section-title">Documents et photos ('+docs.length+')</h3>';
+ if(!docs.length)html+='<p class="muted">Aucun document enregistré. Vous pouvez archiver des photos même si tout s’est bien passé.</p>';
+ html+='<div id="calendarDocumentsList"></div>';
+ html+='<div class="calendar-form-actions" style="margin-top:10px"><button type="button" class="green" onclick="toggleCalendarForm(\'calendarDocumentForm\')">＋ Ajouter des photos / documents</button></div>';
+ html+='<form id="calendarDocumentForm" class="calendar-form"><h3 style="margin:0 0 12px;color:var(--gd)">Archiver des documents</h3><p class="muted">Images ou PDF · 20 Mo maximum par fichier. Plusieurs fichiers peuvent être ajoutés ensemble.</p><div class="field"><label for="calendarDocumentCategory">Type de document</label><select id="calendarDocumentCategory" required><option>Photo du cahier</option><option>Marchandises</option><option>Reçus et factures</option><option>Inventaire</option><option>Autres photos</option></select></div><div class="field"><label for="calendarDocumentTitle">Titre (facultatif si plusieurs fichiers)</label><input id="calendarDocumentTitle" maxlength="150" placeholder="Ex. Cahier de caisse du jour"></div><div class="field"><label for="calendarDocumentFiles">Photos ou PDF</label><input id="calendarDocumentFiles" type="file" accept="image/jpeg,image/png,image/webp,image/heic,application/pdf" multiple required></div><div class="two"><div class="field"><label for="calendarDocumentSender">Envoyé par</label><input id="calendarDocumentSender" maxlength="120" placeholder="Nom du caissier"></div><div class="field"><label for="calendarDocumentDescription">Commentaire (facultatif)</label><input id="calendarDocumentDescription" maxlength="250" placeholder="Précision sur le document"></div></div><div class="buttons"><button type="button" class="gray" onclick="toggleCalendarForm('calendarDocumentForm')">Annuler</button><button type="submit" class="green" id="calendarUploadButton">Archiver les fichiers</button></div></form>';
+ root.innerHTML=html;
+ const list=document.getElementById('calendarDocumentsList');
+ for(const doc of docs){
+  const signed=await window.GURISHA_SUPABASE_CLIENT.storage.from('gurisha-calendar-documents').createSignedUrl(doc.storage_path,3600);
+  const item=document.createElement('div');item.className='calendar-doc';
+  const info=document.createElement('div');const title=document.createElement('b');title.textContent=doc.title;const meta=document.createElement('small');meta.textContent=doc.category+' · '+(doc.sender_name?'Envoyé par '+doc.sender_name+' · ':'')+doc.original_name;info.append(title,meta);
+  item.appendChild(info);
+  if(!signed.error&&signed.data?.signedUrl){const a=document.createElement('a');a.href=signed.data.signedUrl;a.target='_blank';a.rel='noopener';a.textContent=doc.mime_type==='application/pdf'?'Ouvrir le PDF':'Voir la photo';item.appendChild(a);}else{const err=document.createElement('small');err.textContent='Fichier non accessible : '+(signed.error?.message||'erreur');item.appendChild(err);}
+  list.appendChild(item);
+ }
+ document.getElementById('calendarEventForm').addEventListener('submit',saveCalendarEvent);
+ document.getElementById('calendarDocumentForm').addEventListener('submit',saveCalendarDocuments);
+ await loadCalendarMonth();
+}
+function toggleCalendarForm(id){const el=document.getElementById(id);if(el)el.classList.toggle('show');}
+function toggleCalendarCustomTitle(){const other=document.getElementById('calendarEventType').value==='Autre événement';document.getElementById('calendarCustomTitleWrap').style.display=other?'block':'none';document.getElementById('calendarCustomTitle').required=other;}
+async function saveCalendarEvent(e){
+ e.preventDefault();const type=document.getElementById('calendarEventType').value;
+ const title=type==='Autre événement'?document.getElementById('calendarCustomTitle').value.trim():'';
+ const details=document.getElementById('calendarEventDetails').value.trim();
+ const amountValue=document.getElementById('calendarEventAmount').value;
+ const amount=amountValue===''?null:Number(amountValue);
+ if(!type||!details||(type==='Autre événement'&&!title)||(amount!==null&&(!Number.isFinite(amount)||amount<0))){alert('Complétez le type, le titre personnalisé si nécessaire et la description.');return;}
+ const r=await window.GURISHA_SUPABASE_CLIENT.rpc('gurisha_add_calendar_event',{p_shop_id:window.GURISHA_SHOP_ID,p_date:calendarSelectedDate,p_event_type:type,p_title:title,p_details:details,p_amount:amount,p_person_name:document.getElementById('calendarEventPerson').value.trim()});
+ if(r.error){alert('Événement non enregistré : '+r.error.message);return;}
+ await loadCalendarDay(calendarSelectedDate);alert('Événement enregistré dans la journée.');
+}
+async function saveCalendarDocuments(e){
+ e.preventDefault();const files=[...document.getElementById('calendarDocumentFiles').files];if(!files.length){alert('Choisissez au moins un fichier.');return;}
+ const category=document.getElementById('calendarDocumentCategory').value;
+ const baseTitle=document.getElementById('calendarDocumentTitle').value.trim();
+ const sender=document.getElementById('calendarDocumentSender').value.trim();
+ const description=document.getElementById('calendarDocumentDescription').value.trim();
+ const btn=document.getElementById('calendarUploadButton');btn.disabled=true;btn.textContent='Envoi…';
+ const allowed=['image/jpeg','image/png','image/webp','image/heic','application/pdf'];
+ try{
+  for(const file of files){
+   if(!allowed.includes(file.type)||file.size>20*1024*1024)throw new Error('Format non autorisé ou fichier supérieur à 20 Mo : '+file.name);
+   const ext=(file.name.split('.').pop()||'file').toLowerCase().replace(/[^a-z0-9]/g,'');
+   const path=window.GURISHA_SHOP_ID+'/calendar/'+calendarSelectedDate+'/'+crypto.randomUUID()+'.'+ext;
+   const upload=await window.GURISHA_SUPABASE_CLIENT.storage.from('gurisha-calendar-documents').upload(path,file,{contentType:file.type,upsert:false});
+   if(upload.error)throw upload.error;
+   const title=baseTitle&&files.length===1?baseTitle:file.name;
+   const saved=await window.GURISHA_SUPABASE_CLIENT.rpc('gurisha_add_calendar_document',{p_shop_id:window.GURISHA_SHOP_ID,p_date:calendarSelectedDate,p_category:category,p_title:title,p_description:description,p_sender_name:sender,p_storage_path:path,p_original_name:file.name,p_mime_type:file.type,p_size_bytes:file.size});
+   if(saved.error){await window.GURISHA_SUPABASE_CLIENT.storage.from('gurisha-calendar-documents').remove([path]);throw saved.error;}
+  }
+  alert(files.length+' fichier(s) archivé(s) dans GURISHA.');
+  await loadCalendarDay(calendarSelectedDate);
+ }catch(err){alert('Archivage incomplet : '+err.message);}
+ finally{const current=document.getElementById('calendarUploadButton');if(current){current.disabled=false;current.textContent='Archiver les fichiers';}}
+}
+
 window.gurishaInit=async function(){
   const controlButton=document.getElementById("cashControlTabButton");if(controlButton)controlButton.style.display=["owner","manager","gestionnaire"].includes(window.GURISHA_ROLE)?"inline-block":"none";
   const expensesButton=document.getElementById("expensesTabButton");if(expensesButton)expensesButton.style.display=["owner","manager","gestionnaire"].includes(window.GURISHA_ROLE)?"inline-block":"none";
+  const calendarButton=document.getElementById("calendarTabButton");if(calendarButton)calendarButton.style.display=["owner","manager","gestionnaire"].includes(window.GURISHA_ROLE)?"inline-block":"none";
   KEY='gurisha_simple_v1_'+window.GURISHA_USER_ID+'_'+window.GURISHA_SHOP_ID;
   load();
   const {data:remoteData,error}=await window.GURISHA_SUPABASE_CLIENT.rpc('gurisha_get_data',{p_shop_id:window.GURISHA_SHOP_ID});
