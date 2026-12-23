@@ -193,7 +193,7 @@ footer{text-align:center;padding:18px;color:#7a887f;font-size:12px}
  <div class="group" style="padding:14px">
   <div class="calendar-head">
    <div><h2 style="color:var(--gd);margin:0">Calendrier de la boutique</h2><p class="muted">Soldes quotidiens, événements et archives documentaires.</p></div>
-   <div class="calendar-month-tools"><button type="button" class="light" onclick="changeCalendarMonth(-1)">‹</button><input type="month" id="calendarMonth" aria-label="Choisir un mois"><button type="button" class="light" onclick="changeCalendarMonth(1)">›</button></div>
+   <div class="calendar-month-tools"><button type="button" class="light" onclick="changeCalendarMonth(-1)">‹</button><input type="month" id="calendarMonth" aria-label="Choisir un mois" onchange="loadCalendarMonth()"><button type="button" class="light" onclick="changeCalendarMonth(1)">›</button></div>
   </div>
   <div class="calendar-legend"><span><i class="calendar-dot money-dot"></i>Opération financière</span><span><i class="calendar-dot event-dot"></i>Événement</span><span><i class="calendar-dot doc-dot"></i>Document/photo</span></div>
   <div id="calendarGrid" class="calendar-grid">Chargement du calendrier…</div>
@@ -880,6 +880,7 @@ async function loadSalesHistory(){
 /* CALENDRIER — soldes quotidiens, événements et pièces justificatives */
 let calendarSelectedDate=null;
 function calendarDateLabel(value,options){return new Date(value+'T12:00:00').toLocaleDateString('fr-FR',options||{weekday:'long',day:'numeric',month:'long',year:'numeric'});}
+function calendarToday(){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Bujumbura',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const get=k=>parts.find(p=>p.type===k)?.value||'00';return get('year')+'-'+get('month')+'-'+get('day');}
 function calendarRolesAllowed(){return ['owner','manager','gestionnaire'].includes(window.GURISHA_ROLE);}
 function hideCalendarOtherPanels(){
  ['caissePanel','historyPanel','cashControlPanel','expensesPanel','inventory'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display='none';});
@@ -888,7 +889,7 @@ async function showCalendar(){
  if(!calendarRolesAllowed()){alert('Le calendrier est réservé à l’administrateur et au gestionnaire.');return;}
  hideCalendarOtherPanels();
  document.getElementById('calendarPanel').style.display='block';
- if(!document.getElementById('calendarMonth').value)document.getElementById('calendarMonth').value=localToday().slice(0,7);
+ if(!document.getElementById('calendarMonth').value)document.getElementById('calendarMonth').value=calendarToday().slice(0,7);
  await loadCalendarMonth();
 }
 function changeCalendarMonth(delta){
@@ -912,7 +913,7 @@ async function loadCalendarMonth(){
  const byDate=new Map(days.map(d=>[d.day,d]));
  for(let n=1;n<=count;n++){
   const date=input.value+'-'+String(n).padStart(2,'0');const d=byDate.get(date)||{};
-  const b=document.createElement('button');b.type='button';b.className='calendar-day'+(date===localToday()?' today':'')+(date===calendarSelectedDate?' selected':'');
+  const b=document.createElement('button');b.type='button';b.className='calendar-day'+(date===calendarToday()?' today':'')+(date===calendarSelectedDate?' selected':'');
   const num=document.createElement('span');num.className='day-number';num.textContent=n;b.appendChild(num);
   const bal=document.createElement('span');bal.className='day-balance';bal.textContent=money(d.closing_balance||0);b.appendChild(bal);
   const dots=document.createElement('span');dots.className='day-indicators';
